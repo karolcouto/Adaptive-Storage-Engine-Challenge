@@ -16,7 +16,7 @@ import time
 import unittest
 from unittest import mock
 
-import engine
+from src import engine
 
 
 RAIZ = Path(__file__).resolve().parent
@@ -244,7 +244,7 @@ class TestEngine(unittest.TestCase):
         pronto = Path(self.pasta.name) / "pronto.txt"
         codigo = '''
 import pathlib, sys
-import engine
+from src import engine
 def escrita_interrompida(arquivo, dados):
     arquivo.write(dados[:5])
     arquivo.flush()
@@ -330,32 +330,36 @@ class TestWorkloadJSONL(unittest.TestCase):
         self.assertEqual(respostas[3], {"id": "consulta ação", "status": "ok", "value": texto})
         self.assertEqual(len(self.saida.read_text(encoding="utf-8").splitlines()), 4)
 
-    def test_linhas_invalidas_param_no_prefixo_valido(self):
+    def test_linhas_invalidas_recebem_erro_e_lote_continua(self):
         invalidas = [
-            "", "{", "[]", "null",
-            '{"id":2,"op":"get","key":true}',
-            '{"id":2,"op":"get","key":91.0}',
-            '{"id":2,"op":"get","key":18446744073709551616}',
-            '{"id":2,"op":"put","key":2,"value":null}',
-            '{"id":2,"op":"scan","key":2}',
-            '{"op":"get","key":2}',
-            '{"id":2,"op":"get","key":91,"key":92}',
-            '{"id":NaN,"op":"get","key":2}',
-            r'{"id":2,"op":"put","key":2,"value":"\ud800"}',
-            r'{"id":"\ud800","op":"get","key":2}',
+            ("", None), ("{", None), ("[]", None), ("null", None),
+            ('{"id":2,"op":"get","key":true}', 2),
+            ('{"id":2,"op":"get","key":91.0}', 2),
+            ('{"id":2,"op":"get","key":18446744073709551616}', 2),
+            ('{"id":2,"op":"put","key":2,"value":null}', 2),
+            ('{"id":2,"op":"scan","key":2}', 2),
+            ('{"op":"get","key":2}', None),
+            ('{"id":2,"op":"get","key":91,"key":92}', None),
+            ('{"id":NaN,"op":"get","key":2}', None),
+            (r'{"id":2,"op":"put","key":2,"value":"\ud800"}', 2),
+            (r'{"id":"\ud800","op":"get","key":2}', None),
         ]
         prefixo = '{"id":1,"op":"put","key":91,"value":"confirmado"}\n'
-        depois = '{"id":3,"op":"put","key":3,"value":"nao executar"}\n'
-        for invalida in invalidas:
+        depois = '{"id":3,"op":"put","key":3,"value":"apos erro"}\n'
+        for invalida, id_esperado in invalidas:
             with self.subTest(linha=invalida):
                 self.base.write_bytes(engine.MAGIC)
                 self.entrada.write_text(prefixo + invalida + "\n" + depois, encoding="utf-8")
-                with self.assertRaisesRegex(engine.ErroWorkload, "Linha 2:"):
-                    engine.executar_workload(self.base, self.entrada, self.saida)
-                self.assertEqual(self._ler_respostas(), [{"id": 1, "status": "ok"}])
+                self.assertEqual(engine.executar_workload(self.base, self.entrada, self.saida), 3)
+                respostas = self._ler_respostas()
+                self.assertEqual(respostas[0], {"id": 1, "status": "ok"})
+                self.assertEqual(respostas[1]["id"], id_esperado)
+                self.assertEqual(respostas[1]["status"], "error")
+                self.assertIn("Linha 2:", respostas[1]["message"])
+                self.assertEqual(respostas[2], {"id": 3, "status": "ok"})
                 self.assertEqual(engine.get(self.base, 91), "confirmado")
-                self.assertIsNone(engine.get(self.base, 3))
-                self.assertEqual(engine.verificar(self.base)["registros"], 1)
+                self.assertEqual(engine.get(self.base, 3), "apos erro")
+                self.assertEqual(engine.verificar(self.base)["registros"], 2)
 
     def test_run_recupera_cauda_antes_do_lote(self):
         engine.put(self.base, 91, "confirmado")
@@ -413,14 +417,14 @@ class TestWorkloadJSONL(unittest.TestCase):
         self.assertEqual(len(self._ler_respostas()), 10)
         self.assertIn("Integridade OK", executar("verify", "--data-dir", pasta_base).stdout)
         descricao = json.loads(executar("describe").stdout)
-        self.assertEqual(descricao["operacoes"], ["put", "get", "delete"])
+        self.assertEqual(descricao["operacoes"], ["put", "get", "delete", "verify"])
         self.assertEqual(descricao["formato_arquivo"], 2)
         base = pasta_base / engine.NOME_ARQUIVO_BASE
         antes = base.read_bytes()
         executar("init", "--data-dir", pasta_base, sucesso=False)
         self.assertEqual(base.read_bytes(), antes)
 
-    def test_cli_run_file_e_erro_com_saida_nao_zero(self):
+    def test_cli_run_file_e_erro_no_arquivo_de_respostas(self):
         self._escrever_operacoes([{"id": 1, "op": "put", "key": 91, "value": "ação"},
                                  {"id": 2, "op": "get", "key": 91}])
         argumentos = [sys.executable, str(RAIZ / "engine.py"), "run", "--file", str(self.base),
@@ -431,8 +435,11 @@ class TestWorkloadJSONL(unittest.TestCase):
         self.assertEqual(self._ler_respostas()[1]["value"], "ação")
         self.entrada.write_text("{}\n", encoding="utf-8")
         resultado = subprocess.run(argumentos, capture_output=True, text=True)
-        self.assertNotEqual(resultado.returncode, 0)
-        self.assertIn("Linha 1:", resultado.stderr)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        resposta = self._ler_respostas()[0]
+        self.assertIsNone(resposta["id"])
+        self.assertEqual(resposta["status"], "error")
+        self.assertIn("Linha 1:", resposta["message"])
 
 
 if __name__ == "__main__":

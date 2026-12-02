@@ -1,4 +1,4 @@
-"""Experimentos locais reproduziveis da entrega 1, somente com biblioteca padrao.
+"""Experimentos locais reproduziveis de ED2, somente com biblioteca padrao.
 
     py experimentos.py
     py experimentos.py --memory-test
@@ -6,7 +6,7 @@
 
 Cada medicao usa outro processo, uma base nova e arquivos proprios. O oracle
 usa um dicionario no processo coordenador, fora do processo medido. O programa
-recusa reutilizar uma pasta de resultados existente. Nao e o ED2Bench oficial.
+recusa reutilizar uma pasta de resultados existente.
 """
 
 import argparse
@@ -23,11 +23,11 @@ import subprocess
 import sys
 import time
 
-import engine
+from src import engine
 
 
 MIB = 1024 * 1024
-RAIZ = Path(__file__).resolve().parent
+FONTE_ENGINE = Path(engine.__file__).resolve()
 
 
 def _salvar_json(caminho, objeto):
@@ -192,7 +192,8 @@ def _relatorio(pasta, ambiente, resultados):
               "JSONL, execução e escrita das respostas. A preparação e o oráculo ficam fora do tempo medido.", "",
               f"Ambiente: {ambiente['sistema']}; Python {ambiente['python']}; "
               f"{ambiente['cpus_logicas']} CPUs lógicas disponíveis.",
-              f"SHA256 de engine.py: `{ambiente['engine_sha256']}`.", "",
+              f"Fonte do motor: `{ambiente['engine_arquivo']}`.",
+              f"SHA256 do motor: `{ambiente['engine_sha256']}`.", "",
               "| Cenário | N | Repetições | Tempo mediano s | Operações/s medianas | Pico memória máximo MiB | Base final MiB | Crescimento MiB |",
               "|---|---:|---:|---:|---:|---:|---:|---:|"]
     grupos = {}
@@ -231,7 +232,7 @@ def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--worker":
         _worker(sys.argv[2])
         return
-    parser = argparse.ArgumentParser(description="Experimentos locais reprodutiveis da entrega 1.")
+    parser = argparse.ArgumentParser(description="Experimentos locais reprodutiveis de ED2.")
     parser.add_argument("--sizes", nargs="+", type=int, default=[200, 800])
     parser.add_argument("--repetitions", type=int, default=3)
     parser.add_argument("--seed", type=int, default=20261015)
@@ -254,7 +255,8 @@ def main():
         "data_utc": datetime.now(timezone.utc).isoformat(),
         "sistema": platform.platform(), "python": platform.python_version(),
         "cpus_logicas": os.cpu_count(), "processador": platform.processor(),
-        "engine_sha256": hashlib.sha256((RAIZ / "engine.py").read_bytes()).hexdigest(),
+        "engine_arquivo": FONTE_ENGINE.relative_to(Path(__file__).resolve().parent).as_posix(),
+        "engine_sha256": hashlib.sha256(FONTE_ENGINE.read_bytes()).hexdigest(),
         "parametros": vars(args),
     }
     _salvar_json(pasta / "ambiente.json", ambiente)
