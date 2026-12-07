@@ -1,0 +1,16 @@
+{
+  "inicio_utc": "2026-12-07T18:21:55.962855+00:00",
+  "fim_utc": "2026-12-07T18:33:09.451799+00:00",
+  "sistema": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "fontes_sha256": {
+    "src/engine.py": "c661bf7fab6ea5027064748ff4074869b66ce4af745c9c2a2baa3994c1f1598c",
+    "experimentos.py": "8020d788591032b7c8e65380a86a4645a0f3b5918a6e909ae8f173e25e578a57"
+  },
+  "fontes_inalterados_durante_campanha": true,
+  "suite_exit_code": 0,
+  "medicoes_desempenho": 27,
+  "medicoes_memoria": 1,
+  "respostas_conferidas_incluindo_preparo": 59020,
+  "todas_respostas_corretas": true
+}

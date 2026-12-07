@@ -1,0 +1,14 @@
+{
+  "operacoes": 200,
+  "segundos": 0.08397719997446984,
+  "operacoes_por_segundo": 2381.5988156404665,
+  "pico_memoria_bytes": 22990848,
+  "metodo_memoria": "Windows PeakWorkingSetSize",
+  "limite_virtual_bytes": null,
+  "bytes_base_antes": 29687,
+  "bytes_base_depois": 40141,
+  "crescimento_bytes": 10454,
+  "registros_historicos": 294,
+  "base_maior_que_pico_memoria": false,
+  "base_maior_que_limite_virtual": null
+}

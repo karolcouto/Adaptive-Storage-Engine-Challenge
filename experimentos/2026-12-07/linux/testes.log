@@ -1,0 +1,44 @@
+test_abertura_recupera_automaticamente (test_engine.TestEngine.test_abertura_recupera_automaticamente) ... ok
+test_cabecalho_da_base_corrompido_nao_e_recriado (test_engine.TestEngine.test_cabecalho_da_base_corrompido_nao_e_recriado) ... ok
+test_chaves_uint64_sem_perda_de_precisao (test_engine.TestEngine.test_chaves_uint64_sem_perda_de_precisao) ... ok
+test_checksum_incorreto_no_ultimo_valor_nao_apaga_dados (test_engine.TestEngine.test_checksum_incorreto_no_ultimo_valor_nao_apaga_dados) ... ok
+test_cli_em_processos_separados (test_engine.TestEngine.test_cli_em_processos_separados) ... ok
+test_corrupcao_no_meio_nao_apaga_registros_posteriores (test_engine.TestEngine.test_corrupcao_no_meio_nao_apaga_registros_posteriores) ... ok
+test_falha_de_sync_impede_mais_operacoes_na_instancia (test_engine.TestEngine.test_falha_de_sync_impede_mais_operacoes_na_instancia) ... ok
+test_init_recusa_apagar_base_existente (test_engine.TestEngine.test_init_recusa_apagar_base_existente) ... ok
+test_interrupcao_real_de_processo_durante_put (test_engine.TestEngine.test_interrupcao_real_de_processo_durante_put) ... ok
+test_migracao_incompleta_nao_publica_base_parcial (test_engine.TestEngine.test_migracao_incompleta_nao_publica_base_parcial) ... ok
+test_migracao_preserva_origem_historico_e_estado (test_engine.TestEngine.test_migracao_preserva_origem_historico_e_estado) ... ok
+test_operacoes_e_reabertura (test_engine.TestEngine.test_operacoes_e_reabertura) ... ok
+test_operacoes_mistas_contra_oracle (test_engine.TestEngine.test_operacoes_mistas_contra_oracle) ... ok
+test_recuperacao_em_todos_os_cortes_de_delete (test_engine.TestEngine.test_recuperacao_em_todos_os_cortes_de_delete) ... ok
+test_recuperacao_em_todos_os_cortes_de_put (test_engine.TestEngine.test_recuperacao_em_todos_os_cortes_de_put) ... ok
+test_tamanho_corrompido_nao_parece_cauda_incompleta (test_engine.TestEngine.test_tamanho_corrompido_nao_parece_cauda_incompleta) ... ok
+test_valor_grande_utf8_cruza_blocos_de_verificacao (test_engine.TestEngine.test_valor_grande_utf8_cruza_blocos_de_verificacao) ... ok
+test_valor_vazio_nao_e_exclusao (test_engine.TestEngine.test_valor_vazio_nao_e_exclusao) ... ok
+test_cli_data_dir_run_describe_verify (test_engine.TestWorkloadJSONL.test_cli_data_dir_run_describe_verify) ... ok
+test_cli_run_file_e_erro_no_arquivo_de_respostas (test_engine.TestWorkloadJSONL.test_cli_run_file_e_erro_no_arquivo_de_respostas) ... ok
+test_hardlink_nao_permite_apagar_workload (test_engine.TestWorkloadJSONL.test_hardlink_nao_permite_apagar_workload) ... ok
+test_jsonl_chaves_uint64_valores_e_ids (test_engine.TestWorkloadJSONL.test_jsonl_chaves_uint64_valores_e_ids) ... ok
+test_linhas_invalidas_recebem_erro_e_lote_continua (test_engine.TestWorkloadJSONL.test_linhas_invalidas_recebem_erro_e_lote_continua) ... ok
+test_run_recupera_cauda_antes_do_lote (test_engine.TestWorkloadJSONL.test_run_recupera_cauda_antes_do_lote) ... ok
+test_saida_nao_substitui_base_ou_workload (test_engine.TestWorkloadJSONL.test_saida_nao_substitui_base_ou_workload) ... ok
+test_workload_exemplo_e_persistencia (test_engine.TestWorkloadJSONL.test_workload_exemplo_e_persistencia) ... ok
+test_base_corrompida_responde_erros_e_preserva_arquivo (tests.test_contrato.TestContratoSubmissao.test_base_corrompida_responde_erros_e_preserva_arquivo) ... ok
+test_cria_pasta_e_reabre_sem_reinicializar_dados (tests.test_contrato.TestContratoSubmissao.test_cria_pasta_e_reabre_sem_reinicializar_dados) ... ok
+test_entrada_bom_crlf_preserva_unicode_e_id (tests.test_contrato.TestContratoSubmissao.test_entrada_bom_crlf_preserva_unicode_e_id) ... ok
+test_entrada_inexistente_gera_diagnostico_e_saida_nao_zero (tests.test_contrato.TestContratoSubmissao.test_entrada_inexistente_gera_diagnostico_e_saida_nao_zero) ... ok
+test_falha_de_fsync_nao_confirma_novas_operacoes (tests.test_contrato.TestContratoSubmissao.test_falha_de_fsync_nao_confirma_novas_operacoes) ... ok
+test_publicos_em_processos_separados_pela_cli (tests.test_contrato.TestContratoSubmissao.test_publicos_em_processos_separados_pela_cli) ... ok
+test_run_sh_publicos_fora_da_pasta_do_projeto (tests.test_contrato.TestContratoSubmissao.test_run_sh_publicos_fora_da_pasta_do_projeto) ... ok
+test_saida_dentro_da_pasta_de_dados_criada_automaticamente (tests.test_contrato.TestContratoSubmissao.test_saida_dentro_da_pasta_de_dados_criada_automaticamente) ... ok
+test_verify_aberto_detecta_corrupcao_e_cauda_sem_reparar (tests.test_contrato.TestContratoSubmissao.test_verify_aberto_detecta_corrupcao_e_cauda_sem_reparar) ... ok
+test_verify_sem_chave_em_base_vazia_nao_grava_registros (tests.test_contrato.TestContratoSubmissao.test_verify_sem_chave_em_base_vazia_nao_grava_registros) ... ok
+test_runner_fora_da_pasta_registra_hash_do_motor_em_src (tests.test_experimentos.TestRunnerExperimentos.test_runner_fora_da_pasta_registra_hash_do_motor_em_src) ... ok
+test_cargas_aleatorias_com_oraculo_apos_cada_reinicio (tests.test_reinicios.TestOperacoesEntreReinicios.test_cargas_aleatorias_com_oraculo_apos_cada_reinicio) ... ok
+test_operacoes_invalidas_preservam_dados_confirmados_entre_processos (tests.test_reinicios.TestOperacoesEntreReinicios.test_operacoes_invalidas_preservam_dados_confirmados_entre_processos) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 9.920s
+
+OK

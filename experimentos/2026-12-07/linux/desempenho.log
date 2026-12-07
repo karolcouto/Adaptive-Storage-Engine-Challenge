@@ -1,0 +1,55 @@
+Executando insercoes: N=200, repeticao=1
+  correto; 0.4367 s; 458.0 op/s; pico=18.62 MiB
+Executando insercoes: N=200, repeticao=2
+  correto; 0.5311 s; 376.6 op/s; pico=18.75 MiB
+Executando insercoes: N=200, repeticao=3
+  correto; 0.3834 s; 521.6 op/s; pico=18.62 MiB
+Executando leituras: N=200, repeticao=1
+  correto; 0.9679 s; 206.6 op/s; pico=18.75 MiB
+Executando leituras: N=200, repeticao=2
+  correto; 0.9970 s; 200.6 op/s; pico=18.75 MiB
+Executando leituras: N=200, repeticao=3
+  correto; 1.2520 s; 159.7 op/s; pico=18.75 MiB
+Executando mista: N=200, repeticao=1
+  correto; 0.9918 s; 201.6 op/s; pico=18.75 MiB
+Executando mista: N=200, repeticao=2
+  correto; 0.7487 s; 267.1 op/s; pico=18.75 MiB
+Executando mista: N=200, repeticao=3
+  correto; 0.8025 s; 249.2 op/s; pico=18.88 MiB
+Executando insercoes: N=800, repeticao=1
+  correto; 1.6252 s; 492.2 op/s; pico=18.75 MiB
+Executando insercoes: N=800, repeticao=2
+  correto; 2.4168 s; 331.0 op/s; pico=18.88 MiB
+Executando insercoes: N=800, repeticao=3
+  correto; 3.0621 s; 261.3 op/s; pico=19.00 MiB
+Executando leituras: N=800, repeticao=1
+  correto; 14.0743 s; 56.8 op/s; pico=19.00 MiB
+Executando leituras: N=800, repeticao=2
+  correto; 11.4771 s; 69.7 op/s; pico=19.00 MiB
+Executando leituras: N=800, repeticao=3
+  correto; 12.1540 s; 65.8 op/s; pico=19.00 MiB
+Executando mista: N=800, repeticao=1
+  correto; 7.6204 s; 105.0 op/s; pico=19.00 MiB
+Executando mista: N=800, repeticao=2
+  correto; 7.4478 s; 107.4 op/s; pico=19.00 MiB
+Executando mista: N=800, repeticao=3
+  correto; 7.9848 s; 100.2 op/s; pico=19.00 MiB
+Executando insercoes: N=2000, repeticao=1
+  correto; 7.1379 s; 280.2 op/s; pico=19.00 MiB
+Executando insercoes: N=2000, repeticao=2
+  correto; 7.0051 s; 285.5 op/s; pico=19.25 MiB
+Executando insercoes: N=2000, repeticao=3
+  correto; 5.7012 s; 350.8 op/s; pico=19.38 MiB
+Executando leituras: N=2000, repeticao=1
+  correto; 62.6571 s; 31.9 op/s; pico=19.38 MiB
+Executando leituras: N=2000, repeticao=2
+  correto; 56.3183 s; 35.5 op/s; pico=19.38 MiB
+Executando leituras: N=2000, repeticao=3
+  correto; 59.7089 s; 33.5 op/s; pico=19.38 MiB
+Executando mista: N=2000, repeticao=1
+  correto; 69.4358 s; 28.8 op/s; pico=19.38 MiB
+Executando mista: N=2000, repeticao=2
+  correto; 36.4801 s; 54.8 op/s; pico=19.38 MiB
+Executando mista: N=2000, repeticao=3
+  correto; 44.3465 s; 45.1 op/s; pico=19.38 MiB
+Concluido: 27 medicoes corretas. Consulte /mnt/c/Users/Karoline/Documents/6° período/ed2/Trab/experimentos/2026-12-07/linux/desempenho/relatorio.md

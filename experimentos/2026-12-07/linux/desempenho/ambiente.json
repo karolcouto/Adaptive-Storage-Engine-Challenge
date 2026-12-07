@@ -1,0 +1,24 @@
+{
+  "data_utc": "2026-12-07T18:22:06.496457+00:00",
+  "sistema": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cpus_logicas": 6,
+  "processador": "x86_64",
+  "engine_arquivo": "src/engine.py",
+  "engine_sha256": "c661bf7fab6ea5027064748ff4074869b66ce4af745c9c2a2baa3994c1f1598c",
+  "parametros": {
+    "sizes": [
+      200,
+      800,
+      2000
+    ],
+    "repetitions": 3,
+    "seed": 20261207,
+    "value_bytes": 128,
+    "output_dir": "/mnt/c/Users/Karoline/Documents/6° período/ed2/Trab/experimentos/2026-12-07/linux/desempenho",
+    "memory_test": false,
+    "memory_records": 14000,
+    "memory_value_bytes": 4096,
+    "memory_limit_mib": 48
+  }
+}

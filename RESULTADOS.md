@@ -1,5 +1,15 @@
 # Resultados e validação do mecanismo de armazenamento
 
+## Campanha da versão atual — 7 de dezembro de 2026
+
+Os novos experimentos estão em [`experimentos/2026-12-07/linux`](experimentos/2026-12-07/linux/RESUMO.md). O [roteiro de apresentação](experimentos/2026-12-07/APRESENTACAO.md) explica cenários, métricas, reprodução e limitações. O motor desta campanha é `src/engine.py`, SHA256 `c661bf7fab6ea5027064748ff4074869b66ce4af745c9c2a2baa3994c1f1598c`.
+
+A campanha executa a suíte atual no Linux/WSL, seguida de inserções, leituras e carga mista com N = 200, 800 e 2.000 e três repetições por combinação. Usa seed 20261207, processos e bases novos e comparação com um oráculo independente. O ensaio separado de memória usa 14.000 valores de 4.096 bytes, 20 consultas de amostra e limite de endereçamento virtual de 48 MiB. O resumo apresenta medianas e faixas mínimo–máximo; os JSONs preservam cada medição.
+
+Resultado: 39 testes aprovados, 27 medições de desempenho e uma medição de memória concluídas, com 59.020 respostas corretas incluindo o preparo. No ensaio de memória, a base de 55,02 MiB excedeu o limite virtual aplicado de 48 MiB; o pico residente observado foi de 18,75 MiB. Fontes, hashes, ambiente, logs, gráficos e dados agregados estão preservados na pasta da campanha.
+
+Os resultados abaixo são registros anteriores e não devem substituir os números dessa campanha na apresentação da versão atual.
+
 ## Validação do protocolo atual — 2 de dezembro de 2026
 
 A suíte atual tem 39 testes. No Ubuntu/WSL, com Python 3.12.3, todos passaram. No Windows, com Python 3.14.4, 38 passaram e o teste exclusivo de shell POSIX foi ignorado; esse teste passou no Linux. A suíte usa bases temporárias e inclui criação automática, erros por operação, integridade e reinicialização.

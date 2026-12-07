@@ -1,0 +1,14 @@
+{
+  "operacoes": 14020,
+  "segundos": 158.598893299,
+  "operacoes_por_segundo": 88.3991036026252,
+  "pico_memoria_bytes": 19660800,
+  "metodo_memoria": "getrusage ru_maxrss",
+  "limite_virtual_bytes": 50331648,
+  "bytes_base_antes": 8,
+  "bytes_base_depois": 57694008,
+  "crescimento_bytes": 57694000,
+  "registros_historicos": 14000,
+  "base_maior_que_pico_memoria": true,
+  "base_maior_que_limite_virtual": true
+}

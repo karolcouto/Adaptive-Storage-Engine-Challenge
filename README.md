@@ -182,6 +182,8 @@ A recuperação é testada cortando o último PUT e o último DELETE em cada byt
 
 ## Experimentos reproduzíveis
 
+Para apresentar a versão atual, use o [roteiro da campanha de 7 de dezembro](experimentos/2026-12-07/APRESENTACAO.md) e o [resumo das novas medições](experimentos/2026-12-07/linux/RESUMO.md). A campanha usa N = 200, 800 e 2.000, três repetições por cenário, seed 20261207 e um ensaio separado sob limite virtual Linux de 48 MiB. O script `experimentos/2026-12-07/executar.py` reproduz a campanha pelo Linux/WSL e registra os fontes medidos. As pastas antigas descritas abaixo permanecem como histórico.
+
 ```powershell
 py experimentos.py
 ```
