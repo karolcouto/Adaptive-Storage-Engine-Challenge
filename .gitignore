@@ -1,17 +1,25 @@
 __pycache__/
 *.pyc
 *.bin
-resultados.jsonl
-resultados_linux.jsonl
-base_demo*/
-data-publica/
-setup-results.jsonl
-restart-results.jsonl
+.venv/
+.idea/
+.vscode/
+/tmp/
+/resultados.jsonl
+/resultados_linux.jsonl
+/base_demo*/
+/data-publica/
+/setup-results.jsonl
+/restart-results.jsonl
 
-# Compartilhar evidências completas dos experimentos, incluindo bases e JSONL.
-!resultados_experimentos*/**/*.bin
-!resultados_experimentos*/**/*.jsonl
-!resultados_memoria*/**/*.bin
-!resultados_memoria*/**/*.jsonl
-!experimentos/**/*.bin
-!experimentos/**/*.jsonl
+# Materiais substituídos, preservados somente na cópia local.
+/resultados_experimentos*/
+/resultados_memoria*/
+/resultados_referencia/
+/Roadmap/
+/engine
+
+# Novas rodadas e cargas grandes são reproduzidas pelos scripts.
+/experimentos/locais/
+/experimentos/**/memoria_n*_r*/workload.jsonl
+/resultados_demo_professor*/

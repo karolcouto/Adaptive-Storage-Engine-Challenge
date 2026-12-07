@@ -1,5 +1,7 @@
 # Resultados dos experimentos locais
 
+> Publicação: métricas, cargas e respostas pequenas estão no repositório. As bases binárias são regeneradas pelos scripts e não são versionadas.
+
 Todas as respostas foram comparadas com um oráculo independente no processo coordenador.
 Cada medição usa uma base nova e um processo separado. O tempo inclui abertura, recuperação,
 JSONL, execução e escrita das respostas. A preparação e o oráculo ficam fora do tempo medido.

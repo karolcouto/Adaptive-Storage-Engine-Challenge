@@ -94,23 +94,23 @@ experimentos/2026-12-07/
       memoria_n14000_r1/     rodada completa do ensaio de memória
 ```
 
-Cada rodada completa contém `preparo.jsonl`, `workload.jsonl`, respostas, `base.bin`, configuração e `metricas_worker.json`. Todos esses arquivos estão liberados no `.gitignore` para compartilhar as evidências completas com o grupo, junto dos relatórios, ambientes, gráficos e resultados agregados.
+As rodadas de desempenho preservam `preparo.jsonl`, `workload.jsonl`, respostas, configuração e `metricas_worker.json`. A rodada de memória preserva respostas e métricas; sua carga grande é regenerada pelo script. As bases `base.bin` são geradas durante a execução e não são versionadas. Relatórios, ambientes, gráficos, logs e cópias dos fontes medidos permanecem disponíveis para conferir os resultados.
 
 ## 7. Como reproduzir
 
 Dentro da pasta `Trab`, no terminal Ubuntu/WSL:
 
 ```bash
-python3 experimentos/2026-12-07/executar.py --output-dir experimentos/2026-12-07/linux_repeticao
+python3 experimentos/2026-12-07/executar.py --output-dir experimentos/locais/campanha-1
 ```
 
 Ou, pelo PowerShell, também dentro de `Trab`:
 
 ```powershell
-wsl --cd "$((Get-Location).Path)" -- python3 experimentos/2026-12-07/executar.py --output-dir experimentos/2026-12-07/linux_repeticao
+wsl --cd "$((Get-Location).Path)" -- python3 experimentos/2026-12-07/executar.py --output-dir experimentos/locais/campanha-1
 ```
 
-A pasta de destino deve ser nova. O comando executa a suíte, desempenho e memória em sequência; recusa Windows nativo porque esta campanha exige o limite Linux RLIMIT_AS. Para outra rodada, use outro nome de pasta. Na apresentação, use os resultados já concluídos; repetir a campanha completa pode levar vários minutos.
+A pasta de destino deve ser nova. O comando executa a suíte, desempenho e memória em sequência; recusa Windows nativo porque esta campanha exige o limite Linux RLIMIT_AS. A pasta `experimentos/locais/` fica ignorada pelo Git. Para outra rodada, use outro nome de pasta. Na apresentação, use os resultados já concluídos; repetir a campanha completa pode levar vários minutos.
 
 Para uma demonstração curta de funcionamento do runner pelo Windows, sem limite de memória imposto:
 

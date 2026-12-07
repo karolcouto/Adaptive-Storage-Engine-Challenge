@@ -1,5 +1,7 @@
 # Experimentos da versão atual
 
+> O repositório preserva métricas, ambientes, gráficos, logs e cargas/respostas pequenas. Bases binárias e a carga grande de memória são regeneradas pelo comando de reprodução do README.
+
 Motor medido: `src/engine.py`, SHA256 `c661bf7fab6ea5027064748ff4074869b66ce4af745c9c2a2baa3994c1f1598c`.
 Ambiente: Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39, Python 3.12.3.
 

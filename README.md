@@ -1,22 +1,28 @@
-# Mecanismo de armazenamento persistente de ED2 — entrega única
+# Adaptive Storage Engine Challenge — ED2 2026.2
 
-Este projeto implementa um mecanismo persistente de chave e valor em Python. O núcleo usa um histórico de operações em arquivo binário, sem banco de dados pronto e sem carregar todas as chaves na RAM. Inclui PUT, GET, DELETE e VERIFY em JSONL, valores de tamanho variável, verificação com CRC32 e recuperação de cauda incompleta.
+Mecanismo persistente de chave e valor em Python, com PUT, GET, DELETE e VERIFY em JSONL. Usa arquivo binário próprio e valores UTF-8 de tamanho variável, sem banco de dados pronto nem índice de todas as chaves na RAM.
 
-A execução segue o guia de submissão do Adaptive Storage Engine Challenge: Linux, script `run.sh` e uma resposta JSON por operação. A edição atual tem uma entrega única; SCAN, índices adicionais, compactação, adaptação e recuperação após crash não são requisitos. 
+**Integrantes:** Gabriel Corrêa, Karoline Couto, Lívia de Paula e Lucas Gillan.
 
-**Integrantes**: Gabriel Corrêa, Karoline Couto, Lívia de Paula e Lucas Gillan
+| Material | Conteúdo |
+|---|---|
+| [report.pdf](report.pdf) | Relatório: arquitetura, persistência, resultados e contribuições |
+| [RESULTADOS.md](RESULTADOS.md) | Validação pública e resultados atuais |
+| [Roteiro de apresentação](experimentos/2026-12-07/APRESENTACAO.md) | Método, gráficos, falas sugeridas e demonstração |
+| [Resumo das medições](experimentos/2026-12-07/linux/RESUMO.md) | Tabelas de desempenho e memória |
 
-## Execução
+## Requisitos e execução
 
-Requer Python 3.10 ou superior e shell POSIX para `run.sh`. Todas as dependências Python fazem parte da biblioteca padrão; não há pacotes para instalar nem compilação. A versão atual foi validada com Python 3.12.3 no Ubuntu/WSL e Python 3.14.4 no Windows. No Ubuntu, se necessário, instale o interpretador com `sudo apt install python3`. A versão atual também foi validada em Linux x86_64 com Python 3.13.5.
+Python 3.10 ou superior e shell POSIX para `run.sh`; ambiente de referência Linux. Motor, testes e experimentos usam apenas a biblioteca padrão, sem instalação de pacotes ou compilação. A campanha registrada usou Ubuntu/WSL com Python 3.12.3. Apenas a ferramenta opcional de gráficos exige matplotlib.
 
-No Linux, dentro da pasta do projeto:
+Na raiz do repositório, em Linux/WSL:
 
 ```bash
-chmod +x run.sh
 ./run.sh --data-dir ./base_demo --input workload_exemplo.jsonl --output resultados.jsonl
 python3 -m unittest discover -v
 ```
+
+O script está versionado com permissão de execução. Se o modo não for preservado ao extrair um ZIP, execute `chmod +x run.sh`.
 
 Contrato obrigatório:
 
@@ -24,33 +30,20 @@ Contrato obrigatório:
 ./run.sh --data-dir CAMINHO --input CAMINHO --output CAMINHO
 ```
 
-O script localiza `src/engine.py` em relação à própria pasta e aceita caminhos com espaços quando entre aspas. Caminhos dos argumentos são relativos ao diretório de onde o comando é executado. A pasta de dados e `dados.bin` são criados automaticamente quando ausentes. Uma base existente é aberta e preservada; não execute `init` entre as duas fases de persistência. A saída pode ficar diretamente na pasta de dados criada pela execução; outros diretórios usados para a saída devem existir.
+`run.sh` localiza `src/engine.py` em relação à sua pasta. Os argumentos são relativos ao diretório de execução; use aspas em caminhos com espaços. A pasta de dados e `dados.bin` são criados quando ausentes. Uma base existente é preservada e validada. O diretório de saída deve existir, salvo quando for a própria pasta de dados criada pela execução.
 
-No Windows, dentro da pasta do projeto:
+No Windows, o lançador Python usa a mesma implementação:
 
 ```powershell
 py engine.py run --data-dir base_demo --input workload_exemplo.jsonl --output resultados.jsonl
-py engine.py verify --data-dir base_demo
-py engine.py describe
 py -m unittest discover -v
 ```
 
-O comando opcional `init` cria explicitamente uma base vazia e recusa substituir uma base existente. Para outro teste independente, escolha outro diretório.
-
-Os lançadores auxiliares `engine.py` e `engine`, na raiz do projeto, encaminham para a mesma implementação em `src/engine.py`. Os comandos Windows anteriores continuam válidos. O launcher `engine` também está disponível no Linux:
-
-```bash
-chmod +x engine
-./engine run --data-dir base_demo_linux --input workload_exemplo.jsonl --output resultados_linux.jsonl
-./engine verify --data-dir base_demo_linux
-./engine describe
-```
-
-A avaliação usa `run.sh`. Docker não é necessário.
+O ensaio com limite virtual de memória requer Linux/WSL.
 
 ## Validação pública de persistência
 
-Os workloads e o verificador originais estão em `workloads/public/` e `scripts/check_results.py`. Use uma pasta de dados nova para a primeira fase e preserve-a para a segunda. Cada chamada de `run.sh` inicia um processo novo:
+Os workloads e o verificador fornecidos estão em `workloads/public/` e `scripts/check_results.py`. Comece com `data-publica` ausente ou vazia. Preserve a mesma pasta entre as fases; cada chamada inicia um processo novo:
 
 ```bash
 ./run.sh --data-dir ./data-publica --input workloads/public/persistence-setup.jsonl --output setup-results.jsonl
@@ -60,189 +53,92 @@ python3 scripts/check_results.py workloads/public/persistence-setup.expected.jso
 python3 scripts/check_results.py workloads/public/persistence-restart.expected.jsonl restart-results.jsonl
 ```
 
-Resultado validado: `PASS: 8 respostas conferidas.` e `PASS: 5 respostas conferidas.` Para repetir o par completo, escolha outra pasta vazia em ambos os comandos; o setup presume estado inicial vazio.
-
-## Usar um arquivo diretamente
-
-```powershell
-py engine.py put dados_v2.bin 91 "Karoline"
-py engine.py get dados_v2.bin 91
-py engine.py delete dados_v2.bin 91
-py engine.py verify dados_v2.bin
-py engine.py recover dados_v2.bin
-py engine.py run --file dados_v2.bin --input workload_exemplo.jsonl --output resultados.jsonl
-```
-
-O cabeçalho determina a versão, não o nome do arquivo. Em `--data-dir`, o arquivo interno se chama `dados.bin`, mas usa o formato v2. O antigo arquivo dos primeiros passos só precisa de migração se ainda usar v1:
-
-```powershell
-py engine.py migrate dados.bin dados_v2.bin
-```
-
-A migração conserva a origem e recusa substituir um destino existente. Uma base v2 não precisa ser migrada novamente.
+Resultados conferidos: `PASS: 8 respostas conferidas.` e `PASS: 5 respostas conferidas.` Para repetir o par completo, use outra pasta vazia em ambas as fases. Não execute `init` entre elas.
 
 ## Protocolo JSONL
 
-Um objeto JSON UTF-8 por linha. Operações são processadas na ordem e respostas copiam o `id` recebido. A unicidade dos IDs é uma precondição do workload, conforme o enunciado; o engine não mantém um conjunto de todos os IDs na RAM.
+Entrada e saída são arquivos UTF-8 com um objeto JSON por linha. As operações são sequenciais e a resposta preserva o `id` recebido. A unicidade dos IDs é uma precondição do workload.
 
 ```json
-{"id":1,"op":"put","key":91,"value":"Karoline"}
+{"id":1,"op":"put","key":91,"value":"ação"}
 {"id":2,"op":"get","key":91}
 {"id":3,"op":"delete","key":91}
 {"id":4,"op":"get","key":91}
 {"id":5,"op":"verify"}
 ```
 
-Respostas correspondentes:
+Respostas:
 
 ```json
 {"id":1,"status":"ok"}
-{"id":2,"status":"ok","value":"Karoline"}
+{"id":2,"status":"ok","value":"ação"}
 {"id":3,"status":"ok"}
 {"id":4,"status":"not_found"}
 {"id":5,"status":"ok"}
 ```
 
-A chave é um inteiro entre 0 e 18446744073709551615, sem conversão por ponto flutuante. PUT exige texto UTF-8 de tamanho variável; valor vazio é válido. VERIFY não exige `key` e confere identificação, cabeçalhos, comprimentos, CRCs e UTF-8, sem acrescentar ou reparar registros.
+A chave é uint64, de 0 a 18446744073709551615, sem conversão por ponto flutuante. PUT exige texto, inclusive vazio. DELETE ausente retorna `ok` e registra uma tombstone. VERIFY não exige chave e não modifica o arquivo.
 
-DELETE de chave inexistente retorna `ok` e grava uma tombstone.
-O PUT aceita valores textuais UTF-8 de tamanho variável.
-
-O lote lê uma linha e escreve uma resposta por vez. Uma única instância do engine permanece aberta durante o lote. Respostas ficam em `--output`; diagnósticos de `run` vão para stderr. Base, entrada e saída devem ser arquivos distintos. A saída de uma execução anterior pode ser substituída.
-
-Erros de uma operação produzem resposta explícita, preservando o `id`, e o processamento segue para a próxima linha:
+Falhas por operação recebem resposta explícita, e o lote continua quando possível:
 
 ```json
-{"id":6,"status":"error","message":"Linha 6: A chave deve ser um inteiro entre 0 e 2**64 - 1."}
+{"id":6,"status":"error","message":"Descrição da falha"}
 ```
 
-Uma linha com JSON inválido, campos repetidos, ausência de `id` ou um `id` sem representação JSON UTF-8 recebe `id: null`, pois não há identificador confiável para copiar. Linhas vazias também recebem resposta de erro. Essa é a convenção defensiva local para entradas fora do protocolo. IDs presentes em operações JSON válidas são copiados sem conversão.
+JSON inválido, campos repetidos, ausência de `id` ou um ID sem representação JSON UTF-8 recebem `id: null`, pois não há identificador confiável. Linhas vazias também recebem erro. Base corrompida não é recriada: o lote responde com erros. Falhas de entrada/saída que impedem ler o workload ou gravar respostas encerram o processo com código diferente de zero. Diagnósticos vão para stderr; respostas ficam em `--output`. Base, entrada e saída devem ser arquivos distintos.
 
-Falha ao abrir ou validar a base gera erro para cada operação, sem recriar uma base corrompida. Após falha de escrita ou integridade, novas operações não recebem sucesso usando a mesma instância. Erros de entrada e saída que impedem ler o workload ou gravar respostas encerram o programa com código diferente de zero e diagnóstico em stderr. Um lote cujas respostas foram todas gravadas termina com código zero, mesmo que haja respostas `error`; o resultado de cada operação está no JSONL.
+## Arquitetura e formato persistente
 
-## Organização do arquivo
+`dados.bin` começa com os oito bytes `ED2KV002`. Cada PUT ou DELETE acrescenta um registro ao histórico; a última operação válida de uma chave define seu estado. GET percorre os cabeçalhos e recupera o último valor vigente.
 
-Cada mutação acrescenta um registro ao final. A última operação válida da chave determina seu estado: PUT define seu valor e DELETE a torna ausente. Versões antigas continuam no histórico.
-
-| Elemento do formato v2 | Bytes | Função |
+| Campo do registro | Bytes | Finalidade |
 |---|---:|---|
-| Identificação `ED2KV002`, uma vez por arquivo | 8 | Reconhecer o formato |
-| Tipo, por registro | 1 | PUT = 1; DELETE = 2 |
-| Chave | 8 | uint64 sem sinal |
-| Tamanho do valor | 8 | Quantidade de bytes UTF-8 |
-| CRC32 do cabeçalho | 4 | Proteger tipo, chave e tamanho |
-| Valor | N | Conteúdo variável; DELETE tem N = 0 |
-| CRC32 do cabeçalho e valor | 4 | Detectar alteração no registro |
+| Tipo | 1 | PUT = 1; DELETE = 2 |
+| Chave | 8 | Inteiro uint64 |
+| Comprimento | 8 | Tamanho do valor em bytes |
+| CRC32 do cabeçalho | 4 | Protege tipo, chave e comprimento |
+| Valor | N | Texto UTF-8; vazio no DELETE |
+| CRC32 do registro | 4 | Protege cabeçalho e valor |
 
-Inteiros usam little-endian. Cada registro ocupa `25 + N` bytes; a base ocupa `8 + soma(25 + N)` bytes. O cabeçalho de registro usa `struct.Struct("<BQQ")` e os CRCs usam `struct.Struct("<I")`.
+Inteiros usam little-endian. Cada registro ocupa `25 + N` bytes; a base ocupa `8 + soma(25 + N)` bytes. O CRC do cabeçalho é conferido antes do comprimento declarado. CRC32 detecta alterações acidentais, sem autenticação criptográfica.
 
-CRC32 fornece integridade básica, sem autenticação criptográfica. O CRC do cabeçalho é conferido antes de confiar no comprimento declarado. Isso ajuda a distinguir tamanho danificado de gravação final incompleta.
+Cada mutação executa `flush()` e `os.fsync()` antes da confirmação. Na reabertura, o motor valida o histórico e pode descartar apenas uma gravação final incompleta. Corrupção completa causa erro e preservação do arquivo. VERIFY verifica integridade sem reparo. Criação e migração usam arquivo temporário; no Linux, a publicação também sincroniza o diretório.
 
-## Algoritmos e memória
+## Custos, memória e limitações
 
-| Operação | Estratégia e custo principal |
+| Operação | Custo principal |
 |---|---|
-| Abertura | Valida todo o histórico; custo proporcional ao tamanho da base |
-| PUT | Acrescenta um registro; custo proporcional ao valor, mais fsync |
-| DELETE | Acrescenta registro fixo de 25 bytes, mais fsync |
-| GET | Percorre cabeçalhos e lê o último valor; custo proporcional ao histórico, mais valor retornado |
-| verify | Confere cabeçalhos, CRCs e UTF-8; custo proporcional ao tamanho da base |
+| Abertura e VERIFY | Proporcional ao tamanho da base |
+| PUT | Proporcional ao tamanho do valor, mais sincronização |
+| DELETE | Registro fixo de 25 bytes, mais sincronização |
+| GET | Proporcional ao histórico, mais o valor retornado |
 
-A validação lê valores em blocos de até 64 KiB. GET não constrói um dicionário ou índice de todas as chaves. O consumo depende de buffers e do valor corrente, não de toda a base. Um valor individual e sua linha JSONL ainda precisam caber na memória disponível.
+A validação lê valores em blocos de até 64 KiB. O motor não guarda toda a base nem um dicionário de todas as chaves na RAM. Um valor individual e sua linha JSONL precisam caber na memória.
 
-A classe `Engine` abre e recupera uma vez para várias operações. Os atalhos Python `put(caminho, ...)`, `get(caminho, ...)` e `delete(caminho, ...)` abrem uma instância por chamada. O benchmark usa `run` e reutiliza a instância durante cada lote.
+GET é sequencial. O histórico cresce com atualizações e exclusões, sem compactação ou reaproveitamento. Uma única instância deve acessar a base por vez; não há concorrência, transações de várias operações ou ACID completo. Os testes incluem interrupção real de processo, mas não corte físico de energia. Recuperação de cauda incompleta não reconstrói dados corrompidos arbitrariamente.
 
-A organização foi escolhida por simplificar valores variáveis, atualizações e recuperação. Seus custos são consultas sequenciais e crescimento do histórico. Não há compactação ou reaproveitamento de registros antigos nesta entrega.
+## Testes e experimentos atuais
 
-## Persistência e recuperação
+A suíte tem 39 testes, cobrindo armazenamento/JSONL, contrato de execução, reinícios, corrupção e integração do runner. Os arquivos são `test_engine.py` e `tests/test_*.py`. A campanha Linux registrou os 39 aprovados. No Windows, o teste exclusivo de shell POSIX é ignorado.
 
-Cada mutação executa `flush()` e `os.fsync()` antes da resposta de sucesso. Uma operação interrompida antes de ser confirmada pode sobreviver integralmente ou ser descartada se estiver incompleta.
+Os [experimentos de 7 de dezembro](experimentos/2026-12-07/linux/RESUMO.md) têm 27 medições de desempenho: inserções, consultas e carga mista com N = 200, 800 e 2.000, três repetições e seed 20261207. O ensaio separado de memória produziu base de 55,02 MiB sob limite virtual Linux de 48 MiB, com pico residente de 18,75 MiB. Foram conferidas 59.020 respostas, incluindo o preparo, sem divergências.
 
-Na abertura, o engine valida a identificação e os registros. Se o último estiver incompleto, trunca somente a partir do fim do último registro válido e sincroniza. Checksum incorreto, tipo inválido ou UTF-8 inválido causam erro e preservação do arquivo. Valores danificados arbitrariamente não são reconstruídos.
+Para reproduzir a campanha, em Linux/WSL, use uma pasta de destino nova:
 
-`verify` apenas examina e falha diante de cauda incompleta. `recover` executa explicitamente o mesmo reparo de cauda usado na abertura. Após falha de escrita, a instância recusa novas operações; deve ser fechada e reaberta para recuperar.
-
-Criação e migração montam uma base temporária antes da publicação. No Linux a publicação também sincroniza o diretório. Os testes cobrem interrupção abrupta de processo; não foi realizado corte de energia ou teste de falha física do dispositivo. Não há ACID completo.
-
-Uma única instância deve acessar cada base por vez. Não há coordenação entre processos concorrentes, múltiplos escritores ou transações com várias operações.
-
-## Testes
-
-```powershell
-py -m unittest discover -v
+```bash
+python3 experimentos/2026-12-07/executar.py --output-dir experimentos/locais/campanha-1
 ```
 
-São 39 testes: 26 de armazenamento/JSONL em `test_engine.py`, dez do contrato em `tests/test_contrato.py`, dois de reinicialização em `tests/test_reinicios.py` e um de integração dos experimentos em `tests/test_experimentos.py`. Cobrem atualizações, exclusões, reinserções, valores vazios e UTF-8, extremos uint64, corrupção, fsync, migração, erros por operação, criação automática e persistência em processos separados. O teste público usa o verificador original. Outro teste executa `run.sh` fora da pasta do projeto, com caminhos contendo espaços.
+O comando executa testes, desempenho e memória em sequência. As execuções locais ficam ignoradas pelo Git. Os resultados publicados preservam métricas, ambientes, gráficos, logs e cargas/respostas pequenas. Bases binárias e a carga grande de memória são geradas novamente pelo script e não fazem parte da versão publicada.
 
-No Linux, os 39 testes passaram. No Windows, 38 passaram e o teste exclusivo de shell POSIX foi ignorado; ele foi validado no Ubuntu/WSL. Para executar apenas os testes do contrato: `py -m unittest -v tests.test_contrato` (ou `python3` no Linux).
+Não houve limpeza de cache e a ordem dos cenários é fixa. Os arquivos foram medidos em `/mnt/c` no WSL. Três repetições e uma seed caracterizam essas cargas; não provam complexidade assintótica nem desempenho em outros ambientes. O ensaio de memória tem uma execução e consulta 20 chaves de amostra.
 
-O teste aleatório usa seeds 7, 42 e 20261202. Cada seed executa seis processos novos sobre a mesma base e compara todas as respostas com um dicionário independente, incluindo o estado completo após cada reinício. São 2.049 respostas conferidas em 18 execuções. Outro cenário confirma que operações inválidas não modificam os dados já confirmados.
+## Organização e entrega
 
-A recuperação é testada cortando o último PUT e o último DELETE em cada byte possível. Outro teste encerra um processo filho durante escrita parcial. Os testes usam diretórios temporários próprios.
+`src/engine.py` contém o motor; `run.sh` é a entrada de avaliação; `engine.py` permite a execução pelo Python. `experimentos.py` gera cargas e mede o motor. `tests/`, `test_engine.py`, `workloads/` e `scripts/check_results.py` permitem validar a implementação. `experimentos/2026-12-07/` contém a campanha apresentada pelo grupo.
 
-## Experimentos reproduzíveis
-
-Para apresentar a versão atual, use o [roteiro da campanha de 7 de dezembro](experimentos/2026-12-07/APRESENTACAO.md) e o [resumo das novas medições](experimentos/2026-12-07/linux/RESUMO.md). A campanha usa N = 200, 800 e 2.000, três repetições por cenário, seed 20261207 e um ensaio separado sob limite virtual Linux de 48 MiB. O script `experimentos/2026-12-07/executar.py` reproduz a campanha pelo Linux/WSL e registra os fontes medidos. As pastas antigas descritas abaixo permanecem como histórico.
-
-```powershell
-py experimentos.py
-```
-
-Gera inserções, leituras e operações mistas em N = 200 e N = 800, com três repetições e seed 20261015. Repetições de um caso têm a mesma carga; cada medição usa processo e base novos. Valores variam aproximadamente entre 64 e 192 bytes. A pasta padrão `resultados_experimentos` não pode existir previamente.
-
-```powershell
-py experimentos.py --output-dir resultados_experimentos_2
-py experimentos.py --sizes 500 2000 --repetitions 3 --seed 42 --output-dir outro_cenario
-```
-
-O runner gera JSONL e executa o engine em outro processo. Um oráculo de dicionário no coordenador confere todas as respostas, fora da memória atribuída ao engine. O tempo inclui abertura e validação inicial, JSONL, operações e respostas; exclui preparação inicial e conferência pelo oráculo.
-
-A métrica de disco é o tamanho lógico da base. Cada pasta contém `ambiente.json`, `resultados.json`, `relatorio.md` e subpastas com cargas, bases, respostas e métricas. O relatório usa medianas; o JSON preserva cada repetição. `engine_arquivo` identifica `src/engine.py`, e `engine_sha256` é calculado sobre esse fonte real. O teste do runner confere essas informações executando-o a partir de outra pasta.
-
-## Experimento de memória
-
-```powershell
-py experimentos.py --memory-test
-```
-
-Grava 14.000 valores de 4.096 bytes e consulta 20 chaves de amostra, produzindo base de aproximadamente 55 MiB. Usa a pasta separada `resultados_memoria`.
-
-No Linux, o processo medido recebe limite de 48 MiB de espaço de endereçamento com RLIMIT_AS. No Windows, o script mede PeakWorkingSetSize por GetProcessMemoryInfo, mas não impõe esse limite. O relatório registra se houve limite e se a base excedeu o limite e o pico observado.
-
-Na execução Windows completa salva em `resultados_memoria`, a base de 55,02 MiB foi processada com pico de 22,03 MiB e tempo de 15,305441 s. Um resumo separado registra outra rodada de 10,593645 s e 22,04 MiB; as rodadas não devem ser misturadas. O ensaio Linux de referência operou com limite virtual imposto de 48 MiB. Esses experimentos são históricos, anteriores à atualização do protocolo; seus hashes e condições estão em RESULTADOS.md.
-
-O oráculo pode usar mais RAM em outro processo. Picos incluem interpretador e preparação do processo medido; não incluem todo o cache global do SO. Execução sem limite aplicado não deve ser apresentada como prova sob limite imposto.
-
-## Resultados e limites
-
-Consulte [RESULTADOS.md](RESULTADOS.md). O repositório contém ambiente e métricas históricas Linux em `resultados_referencia`, resumos Windows e arquivos completos nas pastas locais `resultados_experimentos` e `resultados_memoria`. 
-
-Os experimentos históricos foram preservados e estão identificados separadamente em RESULTADOS.md. Posteriormente, foram realizados novos testes sobre a versão atual do motor, com 39 testes automatizados aprovados, 979 respostas conferidas em testes independentes e 18 medições de desempenho validadas. Um novo teste de memória também confirmou o funcionamento do motor com uma base de 62,52 MiB sob um limite de espaço de endereçamento virtual de 48 MiB, com pico de memória residente de 11 MiB.
-
-Não houve limpeza de cache do SO e as cargas de desempenho são pequenas. Throughput maior em uma escala de inserção não comprova melhora assintótica: custos fixos, cache e variação influenciam medições curtas. A avaliação desta edição prioriza correção e persistência.
-
-## Cobertura da entrega única
-
-| Requisito | Evidência |
-|---|---|
-| PUT, GET, DELETE e VERIFY | Implementação, testes, oráculo e workloads públicos |
-| Persistência após reinício | Arquivo binário, fsync e processos distintos |
-| Valores variáveis | Tamanho em bytes, testes de comprimentos e UTF-8 |
-| Integridade básica | CRCs, UTF-8, comando verify e operação JSONL sem chave |
-| Recuperação básica | Reparo de cauda e testes de interrupção |
-| Base maior que memória do engine | Teste da versão atual em Linux: base de 62,52 MiB, limite virtual de 48 MiB e pico residente de 11 MiB. |
-| Contrato de execução | run.sh, criação automática, erros JSONL e duas fases públicas com PASS |
-| Documentação e experimentos | README, RESULTADOS, runner e métricas |
-
-O código-fonte principal está em `src/engine.py`, importável com `from src import engine`. `run.sh` executa esse arquivo diretamente. `engine.py` e `engine` na raiz são lançadores auxiliares; `experimentos.py` é o runner de medições. `test_engine.py` mantém os testes anteriores; `tests/` contém os testes do contrato, reinicialização e integração dos experimentos; `workloads/public/` e `scripts/` contêm os materiais públicos fornecidos.
+O guia fornecido pede um ZIP no Moodle com `README.md`, `run.sh`, `src/`, `tests/` e `report.pdf` na raiz. Preserve também os arquivos auxiliares usados pelos testes. Exclua do ZIP resultados gerados, datasets grandes, caches e diretórios de IDE. O link do GitHub deve ser enviado conforme a orientação da disciplina.
 
 ## AI-Assisted Engineering
 
-Ferramentas de IA generativa foram usadas como apoio para a implementação, elaboração e revisão de testes, também foi utilizada para a depuração, inclusive na auditoria independente.
-
-## Referências
-
-- Enunciado e guia de submissão da disciplina: Adaptive Storage Engine Challenge, entrega única.
-- Slides fornecidos: manipulação de arquivos e busca sequencial.
-- [Python resource e RLIMIT_AS](https://docs.python.org/pt-br/3/library/resource.html).
-- [Microsoft PROCESS_MEMORY_COUNTERS](https://learn.microsoft.com/pt-br/windows/win32/api/psapi/ns-psapi-process_memory_counters).
+Ferramentas de IA generativa apoiaram implementação, depuração, elaboração e revisão de testes, auditoria e organização dos experimentos e da documentação. As contribuições dos integrantes estão em [report.pdf](report.pdf).
