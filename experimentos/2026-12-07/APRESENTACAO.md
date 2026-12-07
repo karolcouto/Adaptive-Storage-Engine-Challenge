@@ -1,6 +1,6 @@
 # Roteiro dos experimentos — versão atual
 
-Abra primeiro o [resumo com as tabelas medidas](linux/RESUMO.md). Esta campanha usa o motor atual de `src/engine.py`; os resultados de outubro ficam como histórico.
+Este roteiro usa somente os experimentos da versão atual de `src/engine.py`, reunidos em `experimentos/2026-12-07/`. Todos os integrantes devem começar por este arquivo e pelo [resumo com as tabelas medidas](linux/RESUMO.md).
 
 Para colocar nos slides, use o [gráfico de desempenho](linux/figuras/desempenho.png) e o [gráfico de memória](linux/figuras/memoria.png). As versões SVG na mesma pasta permitem ampliar as figuras sem perder nitidez. No gráfico de desempenho, os dois eixos são logarítmicos e as barras mostram mínimo e máximo das três repetições.
 
@@ -29,10 +29,14 @@ Nos três primeiros cenários, N assume 200, 800 e 2.000. Há três repetições
 
 ## 3. O que mostrar ao professor — aproximadamente cinco minutos
 
-1. **Objetivo e método (1 min).** Explique a tabela de cenários acima. Diga quais tamanhos, quantas repetições e quais métricas foram usadas.
-2. **Desempenho (2 min).** Abra [linux/RESUMO.md](linux/RESUMO.md). Compare N=200 e N=2.000 dentro de cada cenário. Mostre tempo mediano, faixa mínimo–máximo e operações por segundo. Observe o resultado antes de explicar sua relação com o algoritmo.
-3. **Memória (1 min).** No mesmo resumo, mostre tamanho final da base, limite virtual aplicado e pico residente. Explique que RLIMIT_AS limita o espaço de endereçamento virtual do processo, e que o cache do sistema operacional fica fora desse limite.
-4. **Correção e evidências (1 min).** Mostre o final de [testes.log](linux/testes.log), o [manifesto de validação](linux/validacao.json) e uma medição individual. Explique que rapidez só é útil se as respostas estiverem corretas.
+1. **Objetivo e método (1 min).** Mostre a tabela de cenários da seção 1. Fala sugerida: “Avaliamos inserções, consultas e uma carga mista com 200, 800 e 2.000 operações. Repetimos cada combinação três vezes, sempre com processo e base novos. Também fizemos um ensaio separado com limite de memória.” Explique que o preparo das consultas e da carga mista fica fora do tempo medido.
+2. **Desempenho (2 min).** Coloque [figuras/desempenho.png](linux/figuras/desempenho.png) no slide e mantenha [RESUMO.md](linux/RESUMO.md) disponível para consultar os números. Compare as medianas de N=200 e N=2.000: inserções de 0,437 para 7,005 s; consultas de 0,997 para 59,709 s; misto de 0,803 para 44,346 s. Fala sugerida: “As consultas percorrem o histórico. Ao aumentar a base e a quantidade de consultas, o custo médio por operação também aumentou nestas cargas.” Diga que os eixos são logarítmicos e as barras mostram mínimo e máximo das três repetições.
+3. **Memória (1 min).** Coloque [figuras/memoria.png](linux/figuras/memoria.png) no slide. Fala sugerida: “Gravamos 14.000 valores de 4.096 bytes e consultamos 20 chaves de amostra. A base chegou a 55,02 MiB, com limite virtual imposto de 48 MiB e pico residente de 18,75 MiB.” Explique que limite virtual, RSS e tamanho de arquivo são grandezas diferentes, e que o cache do sistema fica fora desse limite.
+4. **Correção e evidências (1 min).** Mostre o final de [testes.log](linux/testes.log) e [validacao.json](linux/validacao.json). Fala sugerida: “Os 39 testes passaram. Nos experimentos, conferimos 59.020 respostas, incluindo o preparo, com um dicionário independente, sem divergências.” Se o professor pedir uma execução individual, abra [leituras_n200_r1/metricas_worker.json](linux/desempenho/leituras_n200_r1/metricas_worker.json), sua [carga de entrada](linux/desempenho/leituras_n200_r1/workload.jsonl) e suas [respostas](linux/desempenho/leituras_n200_r1/respostas.jsonl).
+
+Ao terminar, mencione as limitações: uma seed, três repetições de desempenho, uma execução de memória, cache não controlado e ambiente WSL. Esses resultados caracterizam as cargas e o ambiente medidos.
+
+Para preparar os slides, podemos dividir as quatro etapas entre os integrantes, com uma pessoa responsável por cada parte. Todos devem conhecer o resumo e as limitações. Durante a apresentação, usem os gráficos e dados salvos; uma demonstração curta pode ser feita com o comando da seção 7. A campanha completa levou aproximadamente 11 minutos nesta execução, então deve ser reproduzida antes da apresentação, se necessário.
 
 ## 4. Resultados que você pode citar
 
@@ -92,8 +96,6 @@ experimentos/2026-12-07/
 
 Cada rodada completa contém `preparo.jsonl`, `workload.jsonl`, respostas, `base.bin`, configuração e `metricas_worker.json`. Todos esses arquivos estão liberados no `.gitignore` para compartilhar as evidências completas com o grupo, junto dos relatórios, ambientes, gráficos e resultados agregados.
 
-Os [experimentos históricos de desempenho](../../resultados_experimentos/relatorio.md) e o [ensaio histórico de memória](../../resultados_memoria/relatorio.md) também estão liberados para versionamento, com suas cargas, respostas e bases. Eles usam uma versão anterior do motor e devem ser identificados como histórico; para apresentar a versão atual, use os resultados da pasta `linux` desta campanha.
-
 ## 7. Como reproduzir
 
 Dentro da pasta `Trab`, no terminal Ubuntu/WSL:
@@ -122,4 +124,4 @@ Os gráficos podem ser regenerados separadamente com `py experimentos/2026-12-07
 
 ## 8. Limitações que precisam acompanhar a conclusão
 
-Não houve limpeza de cache, a ordem dos cenários é fixa, e o ambiente usa WSL com arquivos na unidade Windows. Os resultados dependem desse ambiente, do armazenamento, das sincronizações e da carga. Não compare diretamente com os números antigos como se apenas o código tivesse mudado. Não há comparação com outra arquitetura, nem ensaios com várias seeds. O cenário de memória tem uma única execução.
+Não houve limpeza de cache, a ordem dos cenários é fixa, e o ambiente usa WSL com arquivos na unidade Windows. Os resultados dependem desse ambiente, do armazenamento, das sincronizações e da carga. Não há comparação com outra arquitetura, nem ensaios com várias seeds. O cenário de memória tem uma única execução.
