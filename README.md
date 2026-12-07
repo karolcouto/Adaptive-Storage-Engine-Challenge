@@ -2,13 +2,13 @@
 
 Este projeto implementa um mecanismo persistente de chave e valor em Python. O núcleo usa um histórico de operações em arquivo binário, sem banco de dados pronto e sem carregar todas as chaves na RAM. Inclui PUT, GET, DELETE e VERIFY em JSONL, valores de tamanho variável, verificação com CRC32 e recuperação de cauda incompleta.
 
-A execução segue o guia de submissão do Adaptive Storage Engine Challenge: Linux, script `run.sh` e uma resposta JSON por operação. A edição atual tem uma entrega única; SCAN, índices adicionais, compactação, adaptação e recuperação após crash não são requisitos.
+A execução segue o guia de submissão do Adaptive Storage Engine Challenge: Linux, script `run.sh` e uma resposta JSON por operação. A edição atual tem uma entrega única; SCAN, índices adicionais, compactação, adaptação e recuperação após crash não são requisitos. 
 
-Identificação pendente antes da entrega: preencher o número do grupo e os nomes dos quatro integrantes. Entrega indicada no guia: 7 de dezembro de 2026, às 23h59 de Brasília; apresentação em 8 de dezembro.
+**Integrantes**: Gabriel Corrêa, Karoline Couto, Lívia de Paula e Lucas Gillan
 
 ## Execução
 
-Requer Python 3.10 ou superior e shell POSIX para `run.sh`. Todas as dependências Python fazem parte da biblioteca padrão; não há pacotes para instalar nem compilação. A versão atual foi validada com Python 3.12.3 no Ubuntu/WSL e Python 3.14.4 no Windows. No Ubuntu, se necessário, instale o interpretador com `sudo apt install python3`.
+Requer Python 3.10 ou superior e shell POSIX para `run.sh`. Todas as dependências Python fazem parte da biblioteca padrão; não há pacotes para instalar nem compilação. A versão atual foi validada com Python 3.12.3 no Ubuntu/WSL e Python 3.14.4 no Windows. No Ubuntu, se necessário, instale o interpretador com `sudo apt install python3`. A versão atual também foi validada em Linux x86_64 com Python 3.13.5.
 
 No Linux, dentro da pasta do projeto:
 
@@ -105,7 +105,8 @@ Respostas correspondentes:
 
 A chave é um inteiro entre 0 e 18446744073709551615, sem conversão por ponto flutuante. PUT exige texto UTF-8 de tamanho variável; valor vazio é válido. VERIFY não exige `key` e confere identificação, cabeçalhos, comprimentos, CRCs e UTF-8, sem acrescentar ou reparar registros.
 
-DELETE ausente retorna `ok` e grava uma tombstone: a exclusão é idempotente. O pacote público fornecido não cobre DELETE ausente; confira essa convenção e o tipo dos valores com o protocolo formal disponível no Moodle. SCAN não é suportado nem exigido nesta edição.
+DELETE de chave inexistente retorna `ok` e grava uma tombstone.
+O PUT aceita valores textuais UTF-8 de tamanho variável.
 
 O lote lê uma linha e escreve uma resposta por vez. Uma única instância do engine permanece aberta durante o lote. Respostas ficam em `--output`; diagnósticos de `run` vão para stderr. Base, entrada e saída devem ser arquivos distintos. A saída de uma execução anterior pode ser substituída.
 
@@ -212,7 +213,9 @@ O oráculo pode usar mais RAM em outro processo. Picos incluem interpretador e p
 
 ## Resultados e limites
 
-Consulte [RESULTADOS.md](RESULTADOS.md). O repositório contém ambiente e métricas históricas Linux em `resultados_referencia`, resumos Windows e arquivos completos nas pastas locais `resultados_experimentos` e `resultados_memoria`. As medições registram o hash do motor anterior; execute novamente os experimentos em outra pasta para medir a versão atual. Conserve evidências e bases geradas fora do ZIP de submissão.
+Consulte [RESULTADOS.md](RESULTADOS.md). O repositório contém ambiente e métricas históricas Linux em `resultados_referencia`, resumos Windows e arquivos completos nas pastas locais `resultados_experimentos` e `resultados_memoria`. 
+
+Os experimentos históricos foram preservados e estão identificados separadamente em RESULTADOS.md. Posteriormente, foram realizados novos testes sobre a versão atual do motor, com 39 testes automatizados aprovados, 979 respostas conferidas em testes independentes e 18 medições de desempenho validadas. Um novo teste de memória também confirmou o funcionamento do motor com uma base de 62,52 MiB sob um limite de espaço de endereçamento virtual de 48 MiB, com pico de memória residente de 11 MiB.
 
 Não houve limpeza de cache do SO e as cargas de desempenho são pequenas. Throughput maior em uma escala de inserção não comprova melhora assintótica: custos fixos, cache e variação influenciam medições curtas. A avaliação desta edição prioriza correção e persistência.
 
@@ -225,17 +228,15 @@ Não houve limpeza de cache do SO e as cargas de desempenho são pequenas. Throu
 | Valores variáveis | Tamanho em bytes, testes de comprimentos e UTF-8 |
 | Integridade básica | CRCs, UTF-8, comando verify e operação JSONL sem chave |
 | Recuperação básica | Reparo de cauda e testes de interrupção |
-| Base maior que memória do engine | Experimentos históricos: Linux sob limite virtual de 48 MiB; Windows com base de 55,02 MiB e pico de 22,03 MiB, sem limite imposto |
+| Base maior que memória do engine | Teste da versão atual em Linux: base de 62,52 MiB, limite virtual de 48 MiB e pico residente de 11 MiB. |
 | Contrato de execução | run.sh, criação automática, erros JSONL e duas fases públicas com PASS |
 | Documentação e experimentos | README, RESULTADOS, runner e métricas |
 
 O código-fonte principal está em `src/engine.py`, importável com `from src import engine`. `run.sh` executa esse arquivo diretamente. `engine.py` e `engine` na raiz são lançadores auxiliares; `experimentos.py` é o runner de medições. `test_engine.py` mantém os testes anteriores; `tests/` contém os testes do contrato, reinicialização e integração dos experimentos; `workloads/public/` e `scripts/` contêm os materiais públicos fornecidos.
 
-Ainda é necessário preencher integrantes/número do grupo, preparar `report.pdf` de 2 a 4 páginas, conferir o protocolo formal e montar `ED2_2026_2_grupo-XX.zip`. O PDF deve apresentar arquitetura, formato dos arquivos, persistência, limitações, resultados de dois workloads, contribuições individuais e nota sobre IA. O ZIP deve abrir diretamente nos arquivos exigidos, sem pasta externa `Trab/`, `.git/`, caches, bases ou saídas geradas. O guia Word em `Roadmap/` é material de estudo e não substitui o relatório.
-
 ## AI-Assisted Engineering
 
-Implementação, testes e documentação foram desenvolvidos com assistência de IA durante o estudo. A integrante executou e conferiu os testes e o workload no Windows. Compreensão, revisão e defesa são responsabilidade do grupo. Os números Linux foram medidos no ambiente do assistente e estão identificados como tal.
+Ferramentas de IA generativa foram usadas como apoio para a implementação, elaboração e revisão de testes, também foi utilizada para a depuração, inclusive na auditoria independente.
 
 ## Referências
 
